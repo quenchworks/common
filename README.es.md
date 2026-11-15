@@ -68,7 +68,7 @@ Un concepto por archivo, para poder leer una cosa a la vez:
 | --- | --- |
 | `_names.tpl` | `name`, `fullname` (`nameOverride`, `fullnameOverride`) |
 | `_labels.tpl` | `labels`, `podTemplateLabels`, `commonAnnotations` |
-| `_selector-labels.tpl` | `selectorLabels`, `selectorLabelsBase` — **léelo antes de añadir alguna** |
+| `_selector-labels.tpl` | `selectorLabels`, `selectorLabelsBase`: **léelo antes de añadir alguna** |
 | `_image.tpl` | `image` (solo digest), `imagePullSecrets` |
 | `_security.tpl` | `podSecurityContext`, `containerSecurityContext` |
 | `_pod.tpl` | knobs del pod spec: `podSpecFields`, `probe`, env, volúmenes, init containers, sidecars, lifecycle hooks, command, args |
@@ -90,9 +90,9 @@ Un concepto por archivo, para poder leer una cosa a la vez:
 | `commonLabels` | metadata de cada objeto | **sí** |
 | `commonAnnotations` | metadata de cada objeto | **sí** |
 | `podLabels` | solo la plantilla de pod | **sí** |
-| `selectorLabels` | el selector del workload **y** la plantilla de pod | **NO — inmutable** |
+| `selectorLabels` | el selector del workload **y** la plantilla de pod | **NO: inmutable** |
 
-`spec.selector` es inmutable en Deployment, StatefulSet, DaemonSet y Job. Añadir una etiqueta de selector a un release existente hace que todo `helm upgrade` posterior falle con `field is immutable`, y la única salida es borrar y recrear el workload. Usa `commonLabels` o `podLabels` para cualquier etiqueta que solo quieras consultar, y recurre a `selectorLabels` únicamente cuando la etiqueta deba participar de verdad en la selección de pods — definiéndola antes de la primera instalación. `selectorLabelsBase` da las dos etiquetas estándar sin las añadidas, para plantillas que deben seguir emparejando un workload creado antes de añadirlas.
+`spec.selector` es inmutable en Deployment, StatefulSet, DaemonSet y Job. Añadir una etiqueta de selector a un release existente hace que todo `helm upgrade` posterior falle con `field is immutable`, y la única salida es borrar y recrear el workload. Usa `commonLabels` o `podLabels` para cualquier etiqueta que solo quieras consultar, y recurre a `selectorLabels` únicamente cuando la etiqueta deba participar de verdad en la selección de pods, definiéndola antes de la primera instalación. `selectorLabelsBase` da las dos etiquetas estándar sin las añadidas, para plantillas que deben seguir emparejando un workload creado antes de añadirlas.
 
 `partOf` existe porque una aplicación puede *exigir* un valor concreto: el gestor de settings de Argo CD solo ve ConfigMaps y Secrets etiquetados `app.kubernetes.io/part-of=argocd`, así que con el valor por defecto del catálogo su propia configuración es invisible y cada componente muere con `configmap "argocd-cm" not found`.
 

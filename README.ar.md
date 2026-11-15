@@ -52,13 +52,13 @@ dependencies:
 كل مساعد مبني ليُجاوَز لا ليُقاوَم:
 
 - `extraLabels` و`annotations` على كل كائن.
-- **Ingress**: مضيفات متعددة، و`paths` لكل مضيف (المضيف بلا `paths` يحصل على `/` واحد بنوع `Prefix`)، و`pathType`، وقائمة TLS، و`className` يُحذف كليًا عند عدم تعيينه ليُطبَّق افتراضي العنقود. يُحلّ منفذ الخدمة من `ingress.servicePort` ثم `service.port` و`service.ports.http` / `.https` و`service.httpPort` و`service.httpsPort` و`service.apiPort` — وهي أشكال الخدمة الأربعة المستخدمة فعلًا في الكتالوج (63 مخططًا، و14، و4، و2 على الترتيب). ويرفض إنتاج Ingress بلا قواعد، ويرفض تخمين منفذ لا يستطيع تحديده.
+- **Ingress**: مضيفات متعددة، و`paths` لكل مضيف (المضيف بلا `paths` يحصل على `/` واحد بنوع `Prefix`)، و`pathType`، وقائمة TLS، و`className` يُحذف كليًا عند عدم تعيينه ليُطبَّق افتراضي العنقود. يُحلّ منفذ الخدمة من `ingress.servicePort` ثم `service.port` و`service.ports.http` / `.https` و`service.httpPort` و`service.httpsPort` و`service.apiPort`، وهي أشكال الخدمة الأربعة المستخدمة فعلًا في الكتالوج (63 مخططًا، و14، و4، و2 على الترتيب). ويرفض إنتاج Ingress بلا قواعد، ويرفض تخمين منفذ لا يستطيع تحديده.
 - **RBAC**: `rbac.rules` (افتراضيًا **فارغة**، فلا تُمنح أي صلاحية ضمنًا)، مع `rbac.clusterScoped` و`rbac.clusterRules`. اسم `ClusterRoleBinding` يحمل اسم مساحة الأسماء، لأن الأسماء على مستوى العنقود عالمية وإصداران في مساحتين مختلفتين سيتنازعان على كائن واحد.
 - **PDB**: `minAvailable` *أو* `maxUnavailable`، و`unhealthyPodEvictionPolicy`، أو تجاوز `spec` بالكامل.
 - **HPA**: `targetKind` / `targetName` (ليتمكن مخطط StatefulSet من تحجيم نفسه)، و`behavior`، وأهداف المعالج و/أو الذاكرة، أو قائمة `metrics` مخصصة بالكامل.
 - **NetworkPolicy**: `ingressPorts`، ونظائر `extraFrom` (محدد مساحة أسماء، ipBlock)، وقوائم قواعد `ingress` / `egress` كاملة، و`denyAllEgress`.
 
-لا يعتمد Ingress إلا في المخططات التي تخدم HTTP. فـ `Ingress` موجِّه HTTP، ولا يمكنه أن يتقدم PostgreSQL أو Redis أو Kafka أو etcd — تُعرَض هذه عبر `service.type=LoadBalancer` أو تمرير TCP في وحدة تحكم الـ ingress. وشحن مفتاح `ingress.enabled` لا يفعل شيئًا بصمت أسوأ من عدم وجوده.
+لا يعتمد Ingress إلا في المخططات التي تخدم HTTP. فـ `Ingress` موجِّه HTTP، ولا يمكنه أن يتقدم PostgreSQL أو Redis أو Kafka أو etcd، تُعرَض هذه عبر `service.type=LoadBalancer` أو تمرير TCP في وحدة تحكم الـ ingress. وشحن مفتاح `ingress.enabled` لا يفعل شيئًا بصمت أسوأ من عدم وجوده.
 
 ### التقسيم
 
@@ -68,7 +68,7 @@ dependencies:
 | --- | --- |
 | `_names.tpl` | `name`، `fullname` (`nameOverride`، `fullnameOverride`) |
 | `_labels.tpl` | `labels`، `podTemplateLabels`، `commonAnnotations` |
-| `_selector-labels.tpl` | `selectorLabels`، `selectorLabelsBase` — **اقرأه قبل إضافة أي منها** |
+| `_selector-labels.tpl` | `selectorLabels`، `selectorLabelsBase`، **اقرأه قبل إضافة أي منها** |
 | `_image.tpl` | `image` (بالبصمة فقط)، `imagePullSecrets` |
 | `_security.tpl` | `podSecurityContext`، `containerSecurityContext` |
 | `_pod.tpl` | مفاتيح مواصفة الـ pod: `podSpecFields`، `probe`، البيئة، المجلدات، حاويات التهيئة، الحاويات الجانبية، خطافات دورة الحياة، command، args |
@@ -90,9 +90,9 @@ dependencies:
 | `commonLabels` | بيانات وصف كل كائن | **نعم** |
 | `commonAnnotations` | بيانات وصف كل كائن | **نعم** |
 | `podLabels` | قالب الـ pod فقط | **نعم** |
-| `selectorLabels` | مُحدِّد الحمل **و** قالب الـ pod | **لا — غير قابل للتغيير** |
+| `selectorLabels` | مُحدِّد الحمل **و** قالب الـ pod | **لا، غير قابل للتغيير** |
 
-الحقل `spec.selector` غير قابل للتغيير في Deployment وStatefulSet وDaemonSet وJob. إضافة تسمية مُحدِّد إلى إصدار قائم تجعل كل `helm upgrade` لاحق يفشل برسالة `field is immutable`، والمخرج الوحيد هو حذف الحمل وإعادة إنشائه. لذلك استخدم `commonLabels` أو `podLabels` لأي تسمية تريد الاستعلام بها فقط، ولا تلجأ إلى `selectorLabels` إلا إذا كان على التسمية أن تشارك فعلًا في اختيار الـ pods — وتُضبط قبل أول تثبيت. ويمنحك `selectorLabelsBase` التسميتين المعياريتين دون الإضافات، للقوالب التي يجب أن تبقى مطابقة لحمل أُنشئ قبل إضافة أي منها.
+الحقل `spec.selector` غير قابل للتغيير في Deployment وStatefulSet وDaemonSet وJob. إضافة تسمية مُحدِّد إلى إصدار قائم تجعل كل `helm upgrade` لاحق يفشل برسالة `field is immutable`، والمخرج الوحيد هو حذف الحمل وإعادة إنشائه. لذلك استخدم `commonLabels` أو `podLabels` لأي تسمية تريد الاستعلام بها فقط، ولا تلجأ إلى `selectorLabels` إلا إذا كان على التسمية أن تشارك فعلًا في اختيار الـ pods، وتُضبط قبل أول تثبيت. ويمنحك `selectorLabelsBase` التسميتين المعياريتين دون الإضافات، للقوالب التي يجب أن تبقى مطابقة لحمل أُنشئ قبل إضافة أي منها.
 
 يوجد `partOf` لأن التطبيق قد *يشترط* قيمة معينة: فمدير إعدادات Argo CD لا يرى إلا ConfigMaps وSecrets الموسومة بـ `app.kubernetes.io/part-of=argocd`، وبالقيمة الافتراضية للكتالوج تصبح إعداداته غير مرئية ويموت كل مكوّن برسالة `configmap "argocd-cm" not found`.
 
