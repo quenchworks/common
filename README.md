@@ -22,14 +22,14 @@ oci://ghcr.io/quenchworks/charts/quench-common
 # Chart.yaml
 dependencies:
   - name: quench-common
-    version: 0.0.14
+    version: 0.0.15
     repository: oci://ghcr.io/quenchworks/charts
 ```
 
 ## What it provides
 
 - **Naming and labels**: `quench-common.fullname` / `name` / `labels` / `selectorLabels`, consistent across the whole catalog.
-- **The digest-only image resolver**: `quench-common.image` resolves an image strictly by `repository@sha256:digest`. A tag-only reference is refused on purpose, so a chart can never ship an unpinned image.
+- **The digest-first image resolver**: `quench-common.image` resolves an image by `repository@sha256:digest` whenever a digest is set, so chart defaults are always pinned. A tag (`repository:tag`) is used only when the user empties `image.digest` to run their own image; with neither set, the render fails.
 - **Hardened pod security context**: `quench-common.podSecurityContext` sets `runAsNonRoot`, uid/gid/fsGroup 1001, seccomp `RuntimeDefault`.
 - **Hardened container security context**: `quench-common.containerSecurityContext` sets a read-only root filesystem, no privilege escalation, drop ALL capabilities.
 - **A shared knob surface**: the override points every chart exposes the same way, including scheduling, probes, extra env/volumes/volumeMounts, init containers, sidecars, lifecycle hooks, and security-context overrides.
@@ -71,7 +71,7 @@ One concern per file, so a chart author can read one thing at a time:
 | `_names.tpl` | `name`, `fullname` (`nameOverride`, `fullnameOverride`) |
 | `_labels.tpl` | `labels`, `podTemplateLabels`, `commonAnnotations` |
 | `_selector-labels.tpl` | `selectorLabels`, `selectorLabelsBase`: **read it before adding any** |
-| `_image.tpl` | `image` (digest-only), `imagePullSecrets` |
+| `_image.tpl` | `image` (digest first, tag only with an empty digest), `imagePullSecrets` |
 | `_security.tpl` | `podSecurityContext`, `containerSecurityContext` |
 | `_pod.tpl` | pod-spec knobs: `podSpecFields`, `probe`, env, volumes, init containers, sidecars, lifecycle hooks, command, args |
 | `_serviceaccount.tpl` | `serviceAccountName`, `serviceAccount` |

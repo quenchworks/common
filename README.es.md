@@ -22,14 +22,14 @@ oci://ghcr.io/quenchworks/charts/quench-common
 # Chart.yaml
 dependencies:
   - name: quench-common
-    version: 0.0.14
+    version: 0.0.15
     repository: oci://ghcr.io/quenchworks/charts
 ```
 
 ## Qué proporciona
 
 - **Nombres y etiquetas**: `quench-common.fullname` / `name` / `labels` / `selectorLabels`, consistentes en todo el catálogo.
-- **El resolutor de imágenes basado solo en digest**: `quench-common.image` resuelve una imagen estrictamente mediante `repository@sha256:digest`. Una referencia basada solo en tag se rechaza a propósito, de modo que un chart nunca pueda publicar una imagen sin fijar.
+- **El resolutor de imágenes con digest primero**: `quench-common.image` resuelve una imagen mediante `repository@sha256:digest` siempre que haya un digest, así que los valores por defecto de un chart siempre están fijados. Un tag (`repository:tag`) solo se usa cuando el usuario vacía `image.digest` para ejecutar su propia imagen; sin ninguno de los dos, el render falla.
 - **Contexto de seguridad de pod endurecido**: `quench-common.podSecurityContext` establece `runAsNonRoot`, uid/gid/fsGroup 1001, seccomp `RuntimeDefault`.
 - **Contexto de seguridad de contenedor endurecido**: `quench-common.containerSecurityContext` establece un sistema de archivos raíz de solo lectura, sin escalada de privilegios, descarta ALL capabilities.
 - **Una superficie de ajustes compartida**: los puntos de override que cada chart expone de la misma manera, incluyendo planificación, probes, env/volumes/volumeMounts adicionales, init containers, sidecars, lifecycle hooks y overrides de contexto de seguridad.
@@ -69,7 +69,7 @@ Un concepto por archivo, para poder leer una cosa a la vez:
 | `_names.tpl` | `name`, `fullname` (`nameOverride`, `fullnameOverride`) |
 | `_labels.tpl` | `labels`, `podTemplateLabels`, `commonAnnotations` |
 | `_selector-labels.tpl` | `selectorLabels`, `selectorLabelsBase`: **léelo antes de añadir alguna** |
-| `_image.tpl` | `image` (solo digest), `imagePullSecrets` |
+| `_image.tpl` | `image` (digest primero, tag solo con el digest vacío), `imagePullSecrets` |
 | `_security.tpl` | `podSecurityContext`, `containerSecurityContext` |
 | `_pod.tpl` | knobs del pod spec: `podSpecFields`, `probe`, env, volúmenes, init containers, sidecars, lifecycle hooks, command, args |
 | `_serviceaccount.tpl` | `serviceAccountName`, `serviceAccount` |

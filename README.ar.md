@@ -22,14 +22,14 @@ oci://ghcr.io/quenchworks/charts/quench-common
 # Chart.yaml
 dependencies:
   - name: quench-common
-    version: 0.0.14
+    version: 0.0.15
     repository: oci://ghcr.io/quenchworks/charts
 ```
 
 ## ما الذي يوفره
 
 - **التسمية والتسميات (labels)**: `quench-common.fullname` / `name` / `labels` / `selectorLabels`، متسقة عبر الكتالوج بأكمله.
-- **مُحلِّل الصور القائم على البصمة فقط**: يحل `quench-common.image` الصورة حصريًا عبر `repository@sha256:digest`. يُرفَض المرجع القائم على الوسم (tag) فقط عن قصد، حتى لا يتمكن أي مخطط أبدًا من شحن صورة غير مثبَّتة.
+- **مُحلِّل الصور الذي يقدّم البصمة**: يحل `quench-common.image` الصورة عبر `repository@sha256:digest` متى كانت البصمة مضبوطة، لذا تبقى القيم الافتراضية لكل مخطط مثبَّتة دائمًا. لا يُستخدم الوسم (`repository:tag`) إلا إذا أفرغ المستخدم `image.digest` لتشغيل صورته الخاصة؛ ومن دون أيٍّ منهما يفشل التصيير.
 - **سياق أمان مُحصَّن للـ pod**: يضبط `quench-common.podSecurityContext` كلًا من `runAsNonRoot`، وuid/gid/fsGroup 1001، وseccomp `RuntimeDefault`.
 - **سياق أمان مُحصَّن للحاوية**: يضبط `quench-common.containerSecurityContext` نظام ملفات جذر للقراءة فقط، ومنع تصعيد الامتيازات، وإسقاط كل الصلاحيات (drop ALL capabilities).
 - **سطح مفاتيح ضبط مشترك**: نقاط التجاوز (override points) التي يكشفها كل مخطط بالطريقة نفسها، بما في ذلك الجدولة، والفحوص (probes)، والمتغيرات/المجلدات/تركيبات المجلدات الإضافية، وحاويات التهيئة (init containers)، والحاويات الجانبية (sidecars)، وخطافات دورة الحياة (lifecycle hooks)، وتجاوزات سياق الأمان.
@@ -69,7 +69,7 @@ dependencies:
 | `_names.tpl` | `name`، `fullname` (`nameOverride`، `fullnameOverride`) |
 | `_labels.tpl` | `labels`، `podTemplateLabels`، `commonAnnotations` |
 | `_selector-labels.tpl` | `selectorLabels`، `selectorLabelsBase`، **اقرأه قبل إضافة أي منها** |
-| `_image.tpl` | `image` (بالبصمة فقط)، `imagePullSecrets` |
+| `_image.tpl` | `image` (البصمة أولًا، والوسم فقط مع بصمة فارغة)، `imagePullSecrets` |
 | `_security.tpl` | `podSecurityContext`، `containerSecurityContext` |
 | `_pod.tpl` | مفاتيح مواصفة الـ pod: `podSpecFields`، `probe`، البيئة، المجلدات، حاويات التهيئة، الحاويات الجانبية، خطافات دورة الحياة، command، args |
 | `_serviceaccount.tpl` | `serviceAccountName`، `serviceAccount` |
