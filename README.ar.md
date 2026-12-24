@@ -22,7 +22,7 @@ oci://ghcr.io/quenchworks/charts/quench-common
 # Chart.yaml
 dependencies:
   - name: quench-common
-    version: 0.0.15
+    version: 0.0.16
     repository: oci://ghcr.io/quenchworks/charts
 ```
 
@@ -54,7 +54,7 @@ dependencies:
 - `extraLabels` و`annotations` على كل كائن.
 - **Ingress**: مضيفات متعددة، و`paths` لكل مضيف (المضيف بلا `paths` يحصل على `/` واحد بنوع `Prefix`)، و`pathType`، وقائمة TLS، و`className` يُحذف كليًا عند عدم تعيينه ليُطبَّق افتراضي العنقود. يُحلّ منفذ الخدمة من `ingress.servicePort` ثم `service.port` و`service.ports.http` / `.https` و`service.httpPort` و`service.httpsPort` و`service.apiPort`، وهي أشكال الخدمة الأربعة المستخدمة فعلًا في الكتالوج (63 مخططًا، و14، و4، و2 على الترتيب). ويرفض إنتاج Ingress بلا قواعد، ويرفض تخمين منفذ لا يستطيع تحديده.
 - **RBAC**: `rbac.rules` (افتراضيًا **فارغة**، فلا تُمنح أي صلاحية ضمنًا)، مع `rbac.clusterScoped` و`rbac.clusterRules`. اسم `ClusterRoleBinding` يحمل اسم مساحة الأسماء، لأن الأسماء على مستوى العنقود عالمية وإصداران في مساحتين مختلفتين سيتنازعان على كائن واحد.
-- **PDB**: `minAvailable` *أو* `maxUnavailable`، و`unhealthyPodEvictionPolicy`، أو تجاوز `spec` بالكامل.
+- **PDB**: يمكن أن يغادر Pod واحد فقط في كل مرة (`maxUnavailable: 1`)، ما لم تحدد `minAvailable` *أو* `maxUnavailable`؛ و`unhealthyPodEvictionPolicy`، أو تجاوز `spec` بالكامل.
 - **HPA**: `targetKind` / `targetName` (ليتمكن مخطط StatefulSet من تحجيم نفسه)، و`behavior`، وأهداف المعالج و/أو الذاكرة، أو قائمة `metrics` مخصصة بالكامل.
 - **NetworkPolicy**: `ingressPorts`، ونظائر `extraFrom` (محدد مساحة أسماء، ipBlock)، وقوائم قواعد `ingress` / `egress` كاملة، و`denyAllEgress`.
 
@@ -74,7 +74,7 @@ dependencies:
 | `_pod.tpl` | مفاتيح مواصفة الـ pod: `podSpecFields`، `probe`، البيئة، المجلدات، حاويات التهيئة، الحاويات الجانبية، خطافات دورة الحياة، command، args |
 | `_serviceaccount.tpl` | `serviceAccountName`، `serviceAccount` |
 | `_rbac.tpl` | `rbac` |
-| `_pdb.tpl` | `pdb` |
+| `_pdb.tpl` | `pdb`, `pdbLimit` |
 | `_hpa.tpl` | `hpa` |
 | `_networkpolicy.tpl` | `networkPolicy` |
 | `_ingress.tpl` | `ingress` |

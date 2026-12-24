@@ -29,14 +29,7 @@ spec:
   {{/* wholesale override */}}
   {{- toYaml . | nindent 2 }}
   {{- else }}
-  {{/* minAvailable and maxUnavailable are mutually exclusive; emit whichever is
-       set, preferring maxUnavailable only when minAvailable is absent, and default
-       to minAvailable: 1 so an enabled PDB is never empty. */}}
-  {{- if $p.maxUnavailable }}
-  maxUnavailable: {{ $p.maxUnavailable }}
-  {{- else }}
-  minAvailable: {{ $p.minAvailable | default 1 }}
-  {{- end }}
+  {{- include "quench-common.pdbLimit" $p | nindent 2 }}
   selector:
     matchLabels:
       {{- include "quench-common.selectorLabels" . | nindent 6 }}
@@ -45,5 +38,22 @@ spec:
   unhealthyPodEvictionPolicy: {{ . }}
   {{- end }}
   {{- end }}
+{{- end -}}
+{{- end -}}
+
+{{/*
+minAvailable or maxUnavailable (the API takes only one), from a podDisruptionBudget values block. With neither set, one
+Pod may leave: right for any number of Pods. A default of minAvailable: 1 would keep a single Pod on its node for ever,
+and with it `kubectl drain`. maxUnavailable: 0 does that on purpose.
+Usage: {{- include "quench-common.pdbLimit" .Values.podDisruptionBudget | nindent 2 }}
+*/}}
+{{- define "quench-common.pdbLimit" -}}
+{{- $unset := list "" "<nil>" -}}
+{{- if not (has (toString .maxUnavailable) $unset) -}}
+maxUnavailable: {{ .maxUnavailable }}
+{{- else if not (has (toString .minAvailable) $unset) -}}
+minAvailable: {{ .minAvailable }}
+{{- else -}}
+maxUnavailable: 1
 {{- end -}}
 {{- end -}}

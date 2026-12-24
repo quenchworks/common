@@ -22,7 +22,7 @@ oci://ghcr.io/quenchworks/charts/quench-common
 # Chart.yaml
 dependencies:
   - name: quench-common
-    version: 0.0.15
+    version: 0.0.16
     repository: oci://ghcr.io/quenchworks/charts
 ```
 
@@ -55,7 +55,7 @@ Every helper is built to be overridden rather than fought:
 - `extraLabels` and `annotations` on each object.
 - **Ingress**: multi-host, per-host `paths` (a host with no `paths` gets one `/` `Prefix`), `pathType`, TLS list, and `className` omitted entirely when unset so the cluster default applies. The backend port resolves from `ingress.servicePort`, then `service.port`, `service.ports.http` / `.https`, `service.httpPort`, `service.httpsPort` and `service.apiPort`, the four service shapes the catalog actually uses (63 charts, 14, 4 and 2 respectively). It refuses to render an Ingress with no rules, and refuses to guess a port it cannot resolve.
 - **RBAC**: `rbac.rules` (default **empty**, so nothing is granted implicitly), plus `rbac.clusterScoped` with `rbac.clusterRules`. The `ClusterRoleBinding` name carries the namespace, because cluster-scoped names are global and two releases in different namespaces would otherwise fight over one object.
-- **PDB**: `minAvailable` *or* `maxUnavailable`, `unhealthyPodEvictionPolicy`, or a wholesale `spec` override.
+- **PDB**: one Pod may leave at a time (`maxUnavailable: 1`), unless you set `minAvailable` *or* `maxUnavailable`; `unhealthyPodEvictionPolicy`, or override the whole `spec`.
 - **HPA**: `targetKind` / `targetName` (so a StatefulSet chart can scale itself), `behavior`, CPU and/or memory targets, or a fully custom `metrics` list.
 - **TLS** (app-native): the chart serves TLS on its own listener with the certificate mounted at `/tls` (`tls.crt`, `tls.key`, `ca.crt`). The first source set wins: `tls.existingSecret`, then `tls.certManager` (an `issuerRef` is required), else a Helm-generated CA and certificate that `lookup` keeps across upgrades. Nonroot containers cannot bind 443, so an HTTP app listens on 8443 and its Service publishes `service.httpsPort` (443); protocol apps keep their own port. The chart wires the app's TLS flags, probe scheme and NetworkPolicy port itself.
 - **NetworkPolicy**: `ingressPorts`, `extraFrom` peers (namespace selector, ipBlock), wholesale `ingress` / `egress` rule lists, and `denyAllEgress`.
@@ -76,7 +76,7 @@ One concern per file, so a chart author can read one thing at a time:
 | `_pod.tpl` | pod-spec knobs: `podSpecFields`, `probe`, env, volumes, init containers, sidecars, lifecycle hooks, command, args |
 | `_serviceaccount.tpl` | `serviceAccountName`, `serviceAccount` |
 | `_rbac.tpl` | `rbac` |
-| `_pdb.tpl` | `pdb` |
+| `_pdb.tpl` | `pdb`, `pdbLimit` |
 | `_hpa.tpl` | `hpa` |
 | `_networkpolicy.tpl` | `networkPolicy` |
 | `_ingress.tpl` | `ingress` |
